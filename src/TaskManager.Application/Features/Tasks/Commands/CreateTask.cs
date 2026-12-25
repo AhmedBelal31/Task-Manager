@@ -2,7 +2,7 @@ using MediatR;
 using TaskManager.Application.Interfaces;
 using TaskManager.Domain.Entities;
 
-namespace TaskManager.Application.Features.Tasks;
+namespace TaskManager.Application.Features.Tasks.Commands;
 
 public record CreateTaskCommand(
     Guid UserId,

@@ -1,14 +1,8 @@
 using MediatR;
+using TaskManager.Application.Features.Tasks.DTOs;
 using TaskManager.Application.Interfaces;
 
-namespace TaskManager.Application.Features.Tasks;
-
-public record TaskResponse(
-    Guid Id,
-    string Title,
-    string Description,
-    string Status,
-    DateTime CreatedAt);
+namespace TaskManager.Application.Features.Tasks.Queries;
 
 public record GetUserTasksQuery(Guid UserId) : IRequest<IReadOnlyList<TaskResponse>>;
 
