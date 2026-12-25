@@ -1,3 +1,4 @@
+using TaskManager.API.Endpoints;
 using TaskManager.Application;
 using TaskManager.Infrastructure;
 using TaskManager.Infrastructure.Persistence;
@@ -26,5 +27,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapUsersEndpoints();
+app.MapTasksEndpoints();
 
 app.Run();
