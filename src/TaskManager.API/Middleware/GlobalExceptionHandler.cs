@@ -25,9 +25,9 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 StatusCodes.Status404NotFound,
                 ApiResponse.Fail(notFoundEx.Message)),
 
-            ArgumentException or InvalidOperationException domainEx => (
+            ArgumentException or InvalidOperationException => (
                 StatusCodes.Status400BadRequest,
-                ApiResponse.Fail(domainEx.Message)),
+                ApiResponse.Fail(exception.Message)),
 
             _ => (
                 StatusCodes.Status500InternalServerError,
