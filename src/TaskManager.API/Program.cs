@@ -1,3 +1,4 @@
+using Scalar.AspNetCore;
 using TaskManager.API.Middleware;
 using TaskManager.Application;
 using TaskManager.Infrastructure;
@@ -30,6 +31,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
