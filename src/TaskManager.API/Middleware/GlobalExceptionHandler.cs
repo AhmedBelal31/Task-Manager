@@ -1,10 +1,12 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
-using TaskManager.API.Common;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TaskManager.API.Middleware;
 
-public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+public class GlobalExceptionHandler(
+    ILogger<GlobalExceptionHandler> logger,
+    IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
@@ -13,30 +15,58 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
     {
         logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
 
-        var (statusCode, response) = exception switch
+        var (statusCode, title, detail, errors) = exception switch
         {
             ValidationException validationEx => (
                 StatusCodes.Status400BadRequest,
-                ApiResponse.Fail(
-                    "Validation failed.",
-                    validationEx.Errors.Select(e => e.ErrorMessage).ToList())),
+                "Validation Failed",
+                "One or more validation errors occurred.",
+                validationEx.Errors
+                    .GroupBy(e => e.PropertyName)
+                    .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray())),
 
-            KeyNotFoundException notFoundEx => (
+            KeyNotFoundException => (
                 StatusCodes.Status404NotFound,
-                ApiResponse.Fail(notFoundEx.Message)),
+                "Not Found",
+                exception.Message,
+                (IDictionary<string, string[]>?)null),
 
             ArgumentException or InvalidOperationException => (
                 StatusCodes.Status400BadRequest,
-                ApiResponse.Fail(exception.Message)),
+                "Bad Request",
+                exception.Message,
+                (IDictionary<string, string[]>?)null),
 
             _ => (
                 StatusCodes.Status500InternalServerError,
-                ApiResponse.Fail("An unexpected error occurred."))
+                "Internal Server Error",
+                "An unexpected error occurred.",
+                (IDictionary<string, string[]>?)null)
         };
 
         httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
 
-        return true;
+        ProblemDetails problemDetails = errors is not null
+            ? new ValidationProblemDetails(errors)
+            {
+                Status = statusCode,
+                Title = title,
+                Detail = detail,
+                Instance = httpContext.Request.Path
+            }
+            : new ProblemDetails
+            {
+                Status = statusCode,
+                Title = title,
+                Detail = detail,
+                Instance = httpContext.Request.Path
+            };
+
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problemDetails,
+            Exception = exception
+        });
     }
 }
