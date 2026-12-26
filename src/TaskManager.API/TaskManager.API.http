@@ -1,11 +1,54 @@
 @TaskManager.API_HostAddress = http://localhost:5035
+@userId = {{createUser.response.body.data.id}}
+@taskId = {{createTask.response.body.data.id}}
 
+### OpenAPI Specification
 GET {{TaskManager.API_HostAddress}}/openapi/v1.json
 Accept: application/json
 
-###
+### Scalar UI
+GET {{TaskManager.API_HostAddress}}/scalar/v1
 
-GET {{TaskManager.API_HostAddress}}/weatherforecast/
+### Swagger UI
+GET {{TaskManager.API_HostAddress}}/swagger/index.html
+
+### Create User
+# @name createUser
+POST {{TaskManager.API_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "fullName": "Ahmed Ali",
+  "email": "ahmed@example.com",
+  "passwordHash": "hashed_password_123"
+}
+
+### Create Task
+# @name createTask
+POST {{TaskManager.API_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "title": "Complete API documentation",
+  "description": "Add Scalar and Swagger UI to TaskManager API"
+}
+
+### Get Tasks by User
+GET {{TaskManager.API_HostAddress}}/api/tasks/user/{{userId}}
 Accept: application/json
 
-###
+### Update Task
+PUT {{TaskManager.API_HostAddress}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Complete API documentation (Updated)",
+  "description": "Verify Scalar, Swagger UI, and HTTP test file"
+}
+
+### Complete Task
+PATCH {{TaskManager.API_HostAddress}}/api/tasks/{{taskId}}/complete
+
+### Delete Task
+DELETE {{TaskManager.API_HostAddress}}/api/tasks/{{taskId}}
